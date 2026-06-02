@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Proje Düzenle - {{ proje.proje_kodu }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Proje Düzenle - {{ proje.proje_kodu }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-8 mb-3"><label class="form-label">Proje Adı <span class="text-danger">*</span></label><input type="text" name="proje_adi" class="form-control" value="{{ proje.proje_adi }}" required></div>
+                        <div class="col-md-4 mb-3"><label class="form-label">Başlangıç Tarihi <span class="text-danger">*</span></label><input type="date" name="baslangic_tarihi" class="form-control" value="{{ proje.baslangic_tarihi.strftime('%Y-%m-%d') }}" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Danışman Öğretmen <span class="text-danger">*</span></label><input type="text" name="danisman_ogretmen" class="form-control" value="{{ proje.danisman_ogretmen }}" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Yarışma <span class="text-danger">*</span></label><select name="yarisma_id" class="form-control" required>{% for yarisma in yarismalar %}<option value="{{ yarisma.id }}" {% if proje.yarisma_id == yarisma.id %}selected{% endif %}>{{ yarisma.ad }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Proje Alanı</label><select name="proje_alani" class="form-control"><option value="">Seçiniz</option>{% for alan in proje_alanlari %}<option value="{{ alan.id }}" {% if proje.proje_alani == alan.id %}selected{% endif %}>{{ alan.ad }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Durum</label><select name="durum_id" class="form-control">{% for durum in durumlar %}<option value="{{ durum.id }}" {% if proje.durum_id == durum.id %}selected{% endif %}>{{ durum.ad }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Proje Özeti</label><textarea name="ozet" class="form-control" rows="3">{{ proje.ozet or '' }}</textarea></div>
+                    <div class="mb-3"><label class="form-label">Notlar</label><textarea name="notlar" class="form-control" rows="3">{{ proje.notlar or '' }}</textarea></div>
+                    
+                    <hr>
+                    <h5 class="mb-3"><i class="bi bi-files"></i> Belgeler</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Proje Dosyası (Yeni)</label><input type="file" name="proje_dosyasi" class="form-control">{% if proje.proje_dosyasi %}<small class="text-muted">Mevcut: <a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='proje') }}" target="_blank">{{ proje.proje_dosyasi.split('_')[-1] }}</a></small>{% endif %}</div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Rapor Dosyası (Yeni)</label><input type="file" name="rapor_dosyasi" class="form-control">{% if proje.rapor_dosyasi %}<small class="text-muted">Mevcut: <a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='rapor') }}" target="_blank">{{ proje.rapor_dosyasi.split('_')[-1] }}</a></small>{% endif %}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Sunum Dosyası (Yeni)</label><input type="file" name="sunum_dosyasi" class="form-control">{% if proje.sunum_dosyasi %}<small class="text-muted">Mevcut: <a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='sunum') }}" target="_blank">{{ proje.sunum_dosyasi.split('_')[-1] }}</a></small>{% endif %}</div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Ek Dosyalar (Yeni)</label><input type="file" name="ek_dosyalar" class="form-control" multiple></div>
+                    </div>
+                    
+                    {% if proje.ogrenci_listesi %}
+                    <hr><h5 class="mb-3"><i class="bi bi-people"></i> Mevcut Öğrenciler</h5>
+                    <div class="table-responsive mb-3"><table class="table table-sm table-bordered"><thead class="table-light"><tr><th>Ad Soyad</th><th>Sınıf</th><th>Numara</th><th>E-posta</th><th>Telefon</th></tr></thead>
+                    <tbody>{% for ogrenci in proje.ogrenci_listesi %}<tr><td>{{ ogrenci.ad }} {{ ogrenci.soyad }}</td><td>{{ ogrenci.sinif }}</td><td>{{ ogrenci.numara or '-' }}</td><td>{{ ogrenci.email or '-' }}</td><td>{{ ogrenci.telefon or '-' }}</td></tr>{% endfor %}</tbody></table></div>
+                    {% endif %}
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between"><a href="{{ url_for('projeler.detay', id=proje.id) }}" class="btn btn-secondary">İptal</a><button type="submit" class="btn btn-success">Değişiklikleri Kaydet</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- EĞİTİM YILI VE KURUM SEÇİCİLERİ (duzenle.html için) -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-calendar"></i> Eğitim Öğretim Yılı</label>
+        <select name="egitim_yili_id" class="form-control">
+            <option value="">Seçiniz</option>
+            {% for yil in egitim_yillari %}
+            <option value="{{ yil.id }}" {% if proje.egitim_yili_id == yil.id %}selected{% endif %}>{{ yil.yil }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-building"></i> Kurum</label>
+        <select name="kurum_id" class="form-control">
+            <option value="">Seçiniz</option>
+            {% for kurum in kurumlar %}
+            <option value="{{ kurum.id }}" {% if proje.kurum_id == kurum.id %}selected{% endif %}>{{ kurum.ad }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+{% endblock %}

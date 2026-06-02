@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Veri Ekranı - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 style="color: var(--primary);"><i class="bi bi-speedometer2"></i> Veri Ekranı</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-folder stat-icon"></i>
+            <p class="stat-value">{{ toplam_proje }}</p>
+            <p class="stat-label">Toplam Proje</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-people stat-icon"></i>
+            <p class="stat-value">{{ toplam_ogrenci }}</p>
+            <p class="stat-label">Toplam Öğrenci</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-chat-dots stat-icon"></i>
+            <p class="stat-value">{{ toplam_gorusme }}</p>
+            <p class="stat-label">Toplam Görüşme</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-calendar-check stat-icon"></i>
+            <p class="stat-value">{{ bugun_gorusme }}</p>
+            <p class="stat-label">Bugün Görüşme</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Son Projeler</h5>
+                <a href="{{ url_for('projeler.index') }}" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+            </div>
+            <div class="card-body">
+                {% if son_projeler %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Proje Kodu</th><th>Proje Adı</th><th>Danışman</th><th>Durum</th><th></th></tr></thead>
+                        <tbody>
+                            {% for proje in son_projeler %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ proje.proje_kodu }}</span></td>
+                                <td>{{ proje.proje_adi[:40] }}{% if proje.proje_adi|length > 40 %}...{% endif %}</td>
+                                <td>{{ proje.danisman_ogretmen }}</td>
+                                <td><span class="badge bg-{{ proje.durum_bilgisi.renk if proje.durum_bilgisi else 'secondary' }}">{{ proje.durum_bilgisi.ad if proje.durum_bilgisi else '-' }}</span></td>
+                                <td><a href="{{ url_for('projeler.detay', id=proje.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">Henüz proje eklenmemiş.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Yaklaşan Görüşmeler</h5>
+            </div>
+            <div class="card-body">
+                {% if yaklasan_gorusmeler %}
+                    {% for gorusme in yaklasan_gorusmeler %}
+                    <div class="timeline-item">
+                        <div class="timeline-date">{{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</div>
+                        <h6 class="mb-1"><a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}" class="text-decoration-none">{{ gorusme.konu[:30] }}</a></h6>
+                        <small class="text-muted">{{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-center text-muted py-3">Yaklaşan görüşme yok.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

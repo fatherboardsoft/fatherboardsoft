@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ gorusme.gorusme_kodu }} - Görüşme Detay{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="bi bi-chat-dots"></i> {{ gorusme.gorusme_kodu }}
+        <small class="text-muted">{{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</small>
+        {% if gorusme.arsivlendi %}
+        <span class="badge bg-secondary ms-2"><i class="bi bi-archive"></i> Arşivlendi</span>
+        {% endif %}
+    </h2>
+    <div>
+        {% if not gorusme.arsivlendi and (current_user.is_admin() or gorusme.kaydeden_id == current_user.id) %}
+        <a href="{{ url_for('gorusmeler.duzenle', id=gorusme.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Düzenle
+        </a>
+        {% endif %}
+        
+        <!-- ARŞİV BUTONU -->
+        {% if not gorusme.arsivlendi and (current_user.is_admin() or gorusme.kaydeden_id == current_user.id) %}
+        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#arsivleModal">
+            <i class="bi bi-archive"></i> Arşivle
+        </button>
+        {% endif %}
+        
+        {% if not gorusme.proje_id and not gorusme.arsivlendi and (current_user.is_admin() or gorusme.kaydeden_id == current_user.id) %}
+        <a href="{{ url_for('gorusmeler.projeye_donustur', id=gorusme.id) }}" class="btn btn-success">
+            <i class="bi bi-arrow-repeat"></i> Projeye Dönüştür
+        </a>
+        {% endif %}
+        
+        <!-- SİL BUTONU - SADECE 1 TANE -->
+        {% if current_user.is_admin() or gorusme.kaydeden_id == current_user.id %}
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#silModal">
+            <i class="bi bi-trash"></i> Sil
+        </button>
+        {% endif %}
+        
+        <a href="{{ url_for('gorusmeler.index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Geri
+        </a>
+    </div>
+</div>
+
+<!-- Arşivleme Modal -->
+<div class="modal fade" id="arsivleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('arsiv.gorusme_arsivle', id=gorusme.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Görüşmeyi Arşivle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>{{ gorusme.gorusme_kodu }} - {{ gorusme.konu }}</strong> görüşmesini arşivlemek istediğinize emin misiniz?</p>
+                    <p class="text-muted small">Arşivlenen görüşmeler ana listede görünmez. Arşiv yönetiminden tekrar aktif hale getirebilirsiniz.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-secondary">Arşivle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Silme Modal - SADECE 1 TANE -->
+<div class="modal fade" id="silModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Görüşme Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>{{ gorusme.gorusme_kodu }}</strong> kodlu görüşmeyi silmek istediğinize emin misiniz?</p>
+                <p class="text-danger">Bu işlem geri alınamaz!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form method="POST" action="{{ url_for('gorusmeler.sil', id=gorusme.id) }}">
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-info-circle"></i> Görüşme Bilgileri</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th style="width: 120px;">Görüşme Kodu:</th><td><span class="badge bg-secondary">{{ gorusme.gorusme_kodu }}</span></td>
+                    <tr><th>Tarih:</th><td>{{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</td>
+                    <td><th>Konu:</th><td><strong>{{ gorusme.konu }}</strong></td>
+                    <tr><th>Tür:</th><td>{{ gorusme.tur.ad if gorusme.tur else '-' }}</td>
+                    <tr><th>Katılımcılar:</th><td>{{ gorusme.katilimcilar or '-' }}</td>
+                    <tr><th>Proje:</th><td>{% if gorusme.proje_bilgisi %}<a href="{{ url_for('projeler.detay', id=gorusme.proje_bilgisi.id) }}">{{ gorusme.proje_bilgisi.proje_kodu }}</a>{% else %}-{% endif %}</td>
+                    {% if gorusme.arsivlendi %}<tr><th>Arşiv Tarihi:</th><td>{{ gorusme.arsiv_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}ERC</td>{% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-person-badge"></i> Görüşülen Kişi</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>Ad Soyad:</th><td>{{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</td>
+                    <tr><th>E-posta:</th><td>{{ gorusme.gorusulen_email or '-' }}</td>
+                    <tr><th>Telefon:</th><td>{{ gorusme.gorusulen_telefon or '-' }}</td>
+                    <tr><th>Kurum:</th><td>{{ gorusme.gorusulen_kurum or '-' }}</td>
+                    <tr><th>Ünvan:</th><td>{{ gorusme.gorusulen_unvan or '-' }}</td>
+                    <tr><th>Kaydeden:</th><td>{{ gorusme.kaydeden.full_name if gorusme.kaydeden else '-' }}</td>
+                    <tr><th>Kayıt Tarihi:</th><td>{{ gorusme.kayit_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}ERC</td>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header"><h5 class="mb-0"><i class="bi bi-chat-text"></i> Görüşme Notları</h5></div>
+    <div class="card-body">
+        <p class="pre-wrap">{{ gorusme.notlar|replace('\n', '<br>')|safe }}</p>
+        {% if gorusme.sonraki_adimlar %}<hr><h6>Sonraki Adımlar</h6><p class="pre-wrap">{{ gorusme.sonraki_adimlar|replace('\n', '<br>')|safe }}</p>{% endif %}
+    </div>
+</div>
+{% endblock %}

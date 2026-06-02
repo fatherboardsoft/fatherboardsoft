@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Yarışma Düzenle - {{ yarisma.ad }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning"><h4 class="mb-0"><i class="bi bi-pencil"></i> Yarışma Düzenle</h4></div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3"><label class="form-label">Yarışma Adı <span class="text-danger">*</span></label><input type="text" name="ad" class="form-control" value="{{ yarisma.ad }}" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Yarışma Alanı <span class="text-danger">*</span></label><select name="alan_id" class="form-control" required><option value="">Seçiniz</option>{% for alan in alanlar %}<option value="{{ alan.id }}" {% if yarisma.alan_id == alan.id %}selected{% endif %}>{{ alan.ad }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Yarışma Türü <span class="text-danger">*</span></label><select name="tur" class="form-control" required><option value="Ulusal" {% if yarisma.tur == 'Ulusal' %}selected{% endif %}>Ulusal</option><option value="Uluslararası" {% if yarisma.tur == 'Uluslararası' %}selected{% endif %}>Uluslararası</option><option value="Bölgesel" {% if yarisma.tur == 'Bölgesel' %}selected{% endif %}>Bölgesel</option><option value="Yerel" {% if yarisma.tur == 'Yerel' %}selected{% endif %}>Yerel</option></select></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><label class="form-label">Başlangıç Tarihi <span class="text-danger">*</span></label><input type="date" name="baslangic_tarihi" class="form-control" value="{{ yarisma.baslangic_tarihi.strftime('%Y-%m-%d') }}" required></div>
+                        <div class="col-md-4 mb-3"><label class="form-label">Son Başvuru Tarihi <span class="text-danger">*</span></label><input type="date" name="son_basvuru_tarihi" class="form-control" value="{{ yarisma.son_basvuru_tarihi.strftime('%Y-%m-%d') }}" required></div>
+                        <div class="col-md-4 mb-3"><label class="form-label">Bitiş Tarihi <span class="text-danger">*</span></label><input type="date" name="bitis_tarihi" class="form-control" value="{{ yarisma.bitis_tarihi.strftime('%Y-%m-%d') }}" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Değerlendirme Tarihi</label><input type="date" name="degerlendirme_tarihi" class="form-control" value="{{ yarisma.degerlendirme_tarihi.strftime('%Y-%m-%d') if yarisma.degerlendirme_tarihi else '' }}"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Sonuç Açıklama Tarihi</label><input type="date" name="sonuc_tarihi" class="form-control" value="{{ yarisma.sonuc_tarihi.strftime('%Y-%m-%d') if yarisma.sonuc_tarihi else '' }}"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Açıklama</label><textarea name="aciklama" class="form-control" rows="3">{{ yarisma.aciklama or '' }}</textarea></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input" {% if yarisma.aktif %}checked{% endif %}><label class="form-check-label">Aktif</label></div></div>
+                    <hr>
+                    <div class="d-flex justify-content-between"><a href="{{ url_for('yarismalar.detay', id=yarisma.id) }}" class="btn btn-secondary">İptal</a><button type="submit" class="btn btn-success">Değişiklikleri Kaydet</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

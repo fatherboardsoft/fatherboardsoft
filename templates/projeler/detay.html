@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proje.proje_adi }} - Proje Detay{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="bi bi-folder"></i> {{ proje.proje_adi }}
+        <small class="text-muted">({{ proje.proje_kodu }})</small>
+        {% if proje.arsivlendi %}
+        <span class="badge bg-secondary ms-2"><i class="bi bi-archive"></i> Arşivlendi</span>
+        {% endif %}
+    </h2>
+    <div>
+        {% if not proje.arsivlendi %}
+            {% if current_user.is_admin() or proje.kaydeden_id == current_user.id %}
+            <a href="{{ url_for('projeler.duzenle', id=proje.id) }}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Düzenle
+            </a>
+            {% endif %}
+        {% endif %}
+        
+        <!-- ARŞİV BUTONU -->
+        {% if not proje.arsivlendi and (current_user.is_admin() or proje.kaydeden_id == current_user.id) %}
+        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#arsivleModal">
+            <i class="bi bi-archive"></i> Arşivle
+        </button>
+        {% endif %}
+        
+        <!-- SİL BUTONU - SADECE 1 TANE -->
+        {% if current_user.is_admin() or proje.kaydeden_id == current_user.id %}
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#silModal">
+            <i class="bi bi-trash"></i> Sil
+        </button>
+        {% endif %}
+        
+        <a href="{{ url_for('projeler.index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Geri
+        </a>
+    </div>
+</div>
+
+<!-- Arşivleme Modal -->
+<div class="modal fade" id="arsivleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('arsiv.proje_arsivle', id=proje.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Projeyi Arşivle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>{{ proje.proje_kodu }} - {{ proje.proje_adi }}</strong> projesini arşivlemek istediğinize emin misiniz?</p>
+                    <div class="mb-3">
+                        <label class="form-label">Arşiv Notu (Opsiyonel)</label>
+                        <textarea name="arsiv_notu" class="form-control" rows="2" placeholder="Arşivleme nedeni..."></textarea>
+                    </div>
+                    <p class="text-muted small">Arşivlenen projeler ana listede görünmez. Arşiv yönetiminden tekrar aktif hale getirebilirsiniz.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-secondary">Arşivle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Silme Modal - SADECE 1 TANE -->
+<div class="modal fade" id="silModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Proje Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>{{ proje.proje_kodu }}</strong> kodlu projeyi silmek istediğinize emin misiniz?</p>
+                <p class="text-danger">Bu işlem geri alınamaz! Proje ile ilişkili tüm öğrenciler, görüşmeler ve dosyalar silinecektir.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <form method="POST" action="{{ url_for('projeler.sil', id=proje.id) }}">
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <!-- Proje Bilgileri -->
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-info-circle"></i> Proje Bilgileri</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th style="width: 120px;">Proje Kodu:</th><td><span class="badge bg-secondary">{{ proje.proje_kodu }}</span></td>
+                    <tr><th>Başlangıç:</th><td>{{ proje.baslangic_tarihi|tarih_formatla }}</td>
+                    <tr><th>Danışman:</th><td>{{ proje.danisman_ogretmen }}</td>
+                    <tr><th>Yarışma:</th><td>{{ proje.yarisma_bilgisi.ad if proje.yarisma_bilgisi else '-' }}</td>
+                    <tr><th>Alan:</th><td>{{ proje.proje_alani_bilgisi.ad if proje.proje_alani_bilgisi else '-' }}</td>
+                    <tr><th>Durum:</th><td><span class="badge bg-{{ proje.durum_bilgisi.renk if proje.durum_bilgisi else 'secondary' }}">{{ proje.durum_bilgisi.ad if proje.durum_bilgisi else '-' }}</span></td>
+                    <tr><th>Kaydeden:</th><td>{{ proje.kaydeden.full_name if proje.kaydeden else '-' }}</td>
+                    {% if proje.egitim_yili %}<tr><th>Eğitim Yılı:</th><td>{{ proje.egitim_yili.yil }}</td></tr>{% endif %}
+                    {% if proje.kurum %}<tr><th>Kurum:</th><td>{{ proje.kurum.ad }}</td></tr>{% endif %}
+                    {% if proje.arsivlendi %}<tr><th>Arşiv Tarihi:</th><td>{{ proje.arsiv_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}</td></tr>{% endif %}
+                    {% if proje.arsiv_notu %}<tr><th>Arşiv Notu:</th><td>{{ proje.arsiv_notu }}ERDEDic</td>{% endif %}
+                </table>
+            </div>
+        </div>
+        
+        <!-- Dosya Listesi -->
+        {% if proje.proje_dosyasi or proje.rapor_dosyasi or proje.sunum_dosyasi or proje.ek_dosyalar %}
+        <div class="card mt-4">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-files"></i> Proje Belgeleri</h5></div>
+            <div class="card-body">
+                <div class="row">
+                    {% if proje.proje_dosyasi %}<div class="col-6 mb-2"><a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='proje') }}" class="btn btn-outline-primary w-100"><i class="bi bi-file-pdf"></i> Proje</a></div>{% endif %}
+                    {% if proje.rapor_dosyasi %}<div class="col-6 mb-2"><a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='rapor') }}" class="btn btn-outline-success w-100"><i class="bi bi-file-text"></i> Rapor</a></div>{% endif %}
+                    {% if proje.sunum_dosyasi %}<div class="col-6 mb-2"><a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='sunum') }}" class="btn btn-outline-warning w-100"><i class="bi bi-easel"></i> Sunum</a></div>{% endif %}
+                </div>
+                {% if proje.ek_dosyalar %}
+                <hr><h6 class="mb-2">Ek Dosyalar</h6>
+                <div class="row">
+                    {% for dosya in proje.ek_dosyalar.split(',') %}
+                    {% set dosya_adi = dosya.split('_')[-1] if '_' in dosya else dosya %}
+                    <div class="col-6 mb-2"><a href="{{ url_for('projeler.dosya_indir', id=proje.id, tip='ek') }}?dosya={{ dosya }}" class="btn btn-outline-secondary w-100" style="font-size: 0.8rem;"><i class="bi bi-paperclip"></i> {{ dosya_adi[:20] }}</a></div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Öğrenciler -->
+        {% if proje.ogrenci_listesi %}
+        <div class="card mt-4">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-people"></i> Öğrenciler ({{ proje.ogrenci_listesi|length }})</h5></div>
+            <div class="card-body">
+                {% for ogrenci in proje.ogrenci_listesi %}
+                <div class="mb-2 pb-2 {% if not loop.last %}border-bottom{% endif %}">
+                    <strong>{{ ogrenci.ad }} {{ ogrenci.soyad }}</strong><br>
+                    <small class="text-muted"><i class="bi bi-book"></i> {{ ogrenci.sinif }}{% if ogrenci.numara %} | No: {{ ogrenci.numara }}{% endif %}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-8">
+        {% if proje.ozet %}
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-file-text"></i> Proje Özeti</h5></div>
+            <div class="card-body"><p class="pre-wrap">{{ proje.ozet }}</p></div>
+        </div>
+        {% endif %}
+        
+        {% if proje.notlar %}
+        <div class="card mt-4">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-chat-text"></i> Notlar</h5></div>
+            <div class="card-body"><p class="pre-wrap">{{ proje.notlar }}</p></div>
+        </div>
+        {% endif %}
+        
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Görüşmeler ({{ proje_gorusmeleri|length }})</h5>
+                {% if not proje.arsivlendi %}
+                <a href="{{ url_for('gorusmeler.ekle') }}?proje_id={{ proje.id }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Yeni Görüşme</a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if proje_gorusmeleri %}
+                <div class="timeline">
+                    {% for gorusme in proje_gorusmeleri %}
+                    <div class="timeline-item">
+                        <div class="timeline-date">{{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</div>
+                        <h6 class="mb-1"><a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}">{{ gorusme.konu }}</a></h6>
+                        <p class="mb-1 small pre-wrap">{{ gorusme.notlar[:150] }}{% if gorusme.notlar|length > 150 %}...{% endif %}</p>
+                        <small class="text-muted"><i class="bi bi-person"></i> {{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">Henüz görüşme kaydı yok</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

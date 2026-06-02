@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Projeler - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-folder"></i> Projeler</h2>
+    <div>
+        <a href="{{ url_for('projeler.index') }}?arsiv_dahil={% if arsiv_dahil %}false{% else %}true{% endif %}" 
+           class="btn btn-{% if arsiv_dahil %}secondary{% else %}outline-secondary{% endif %} me-2">
+            <i class="bi bi-archive"></i> 
+            {% if arsiv_dahil %}Arşivdekileri Gizle{% else %}Arşivdekileri Göster{% endif %}
+        </a>
+        <a href="{{ url_for('projeler.ekle') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Yeni Proje
+        </a>
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Yarışma</label>
+                <select class="form-control" name="yarisma" onchange="this.form.submit()">
+                    <option value="">Tümü</option>
+                    {% for yarisma in yarismalar %}
+                    <option value="{{ yarisma.id }}" {% if secili_yarisma == yarisma.id %}selected{% endif %}>{{ yarisma.ad[:30] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Durum</label>
+                <select class="form-control" name="durum" onchange="this.form.submit()">
+                    <option value="">Tümü</option>
+                    {% for durum in durumlar %}
+                    <option value="{{ durum.id }}" {% if secili_durum == durum.id %}selected{% endif %}>{{ durum.ad }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Alan</label>
+                <select class="form-control" name="alan" onchange="this.form.submit()">
+                    <option value="">Tümü</option>
+                    {% for alan in alanlar %}
+                    <option value="{{ alan.id }}" {% if secili_alan == alan.id %}selected{% endif %}>{{ alan.ad }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Arama</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" name="arama" placeholder="Proje adı, danışman..." value="{{ request.args.get('arama', '') }}">
+                    <button class="btn btn-primary" type="submit">Ara</button>
+                    {% if request.args.get('arama') or request.args.get('yarisma') or request.args.get('durum') or request.args.get('alan') %}
+                    <a href="{{ url_for('projeler.index') }}" class="btn btn-outline-secondary">Temizle</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Proje Listesi - TÜM PROJELER BURADA GÖSTERİLİYOR -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Proje Listesi ({{ projeler|length }} proje)</h5>
+    </div>
+    <div class="card-body">
+        {% if projeler %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Proje Kodu</th>
+                        <th>Proje Adı</th>
+                        <th>Danışman</th>
+                        <th>Yarışma</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proje in projeler %}  <!-- TÜM projeler burada dönecek -->
+                    <tr {% if proje.arsivlendi %}class="table-secondary"{% endif %}>
+                        <td><span class="badge bg-secondary">{{ proje.proje_kodu }}</span></td>
+                        <td>{{ proje.proje_adi[:50] }}{% if proje.proje_adi|length > 50 %}...{% endif %}</td>
+                        <td>{{ proje.danisman_ogretmen }}</td>
+                        <td>{{ proje.yarisma_bilgisi.ad[:25] if proje.yarisma_bilgisi else '-' }}</td>
+                        <td><span class="badge bg-{{ proje.durum_bilgisi.renk if proje.durum_bilgisi else 'secondary' }}">{{ proje.durum_bilgisi.ad if proje.durum_bilgisi else '-' }}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('projeler.detay', id=proje.id) }}" class="btn btn-info" title="Detay"><i class="bi bi-eye"></i></a>
+                                {% if not proje.arsivlendi and (current_user.is_admin() or proje.kaydeden_id == current_user.id) %}
+                                <a href="{{ url_for('projeler.duzenle', id=proje.id) }}" class="btn btn-warning" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                {% endif %}
+                                <button type="button" class="btn btn-danger" title="Sil" data-bs-toggle="modal" data-bs-target="#silModal{{ proje.id }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Silme Modal -->
+                            <div class="modal fade" id="silModal{{ proje.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Proje Sil</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>{{ proje.proje_kodu }}</strong> kodlu projeyi silmek istediğinize emin misiniz?</p>
+                                            <p class="text-danger">Bu işlem geri alınamaz!</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                                            <form method="POST" action="{{ url_for('projeler.sil', id=proje.id) }}">
+                                                <button type="submit" class="btn btn-danger">Sil</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </tr>
+        </div>
+        
+        <!-- Filtre bilgisi -->
+        {% if secili_yarisma or secili_durum or secili_alan or arama %}
+        <div class="alert alert-info mt-3">
+            <i class="bi bi-funnel"></i> Filtre aktif: 
+            {% if secili_yarisma %} Yarışma: {{ yarismalar|selectattr("id", "equalto", secili_yarisma)|map(attribute="ad")|join }} | {% endif %}
+            {% if secili_durum %} Durum: {{ durumlar|selectattr("id", "equalto", secili_durum)|map(attribute="ad")|join }} | {% endif %}
+            {% if secili_alan %} Alan: {{ alanlar|selectattr("id", "equalto", secili_alan)|map(attribute="ad")|join }} | {% endif %}
+            {% if arama %} Arama: "{{ arama }}" | {% endif %}
+            <a href="{{ url_for('projeler.index') }}" class="alert-link">Filtreleri Temizle</a>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-folder-x" style="font-size: 4rem; color: #dee2e6;"></i>
+            <h5 class="mt-3 text-muted">Henüz proje eklenmemiş</h5>
+            <a href="{{ url_for('projeler.ekle') }}" class="btn btn-primary mt-3">İlk Projeyi Ekle</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

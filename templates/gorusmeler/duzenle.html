@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Görüşme Düzenle - {{ gorusme.gorusme_kodu }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning"><h4 class="mb-0"><i class="bi bi-pencil"></i> Görüşme Düzenle - {{ gorusme.gorusme_kodu }}</h4></div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Tarih ve Saat <span class="text-danger">*</span></label><input type="datetime-local" name="tarih" class="form-control" value="{{ gorusme.tarih.strftime('%Y-%m-%dT%H:%M') }}" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Görüşme Türü</label><select name="tur_id" class="form-control"><option value="">Seçiniz</option>{% for tur in gorusme_turleri %}<option value="{{ tur.id }}" {% if gorusme.tur_id == tur.id %}selected{% endif %}>{{ tur.ad }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Konu <span class="text-danger">*</span></label><input type="text" name="konu" class="form-control" value="{{ gorusme.konu }}" required></div>
+                    
+                    <hr><h5 class="mb-3">Görüşülen Kişi</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Ad</label><input type="text" name="gorusulen_adi" class="form-control" value="{{ gorusme.gorusulen_adi or '' }}"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Soyad</label><input type="text" name="gorusulen_soyadi" class="form-control" value="{{ gorusme.gorusulen_soyadi or '' }}"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">E-posta</label><input type="email" name="gorusulen_email" class="form-control" value="{{ gorusme.gorusulen_email or '' }}"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Telefon</label><input type="tel" name="gorusulen_telefon" class="form-control" value="{{ gorusme.gorusulen_telefon or '' }}"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Kurum</label><input type="text" name="gorusulen_kurum" class="form-control" value="{{ gorusme.gorusulen_kurum or '' }}"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Ünvan</label><input type="text" name="gorusulen_unvan" class="form-control" value="{{ gorusme.gorusulen_unvan or '' }}"></div>
+                    </div>
+                    
+                    <hr>
+                    <div class="mb-3"><label class="form-label">Katılımcılar</label><input type="text" name="katilimcilar" class="form-control" value="{{ gorusme.katilimcilar or '' }}"></div>
+                    <div class="mb-3"><label class="form-label">Görüşme Notları <span class="text-danger">*</span></label><textarea name="notlar" class="form-control" rows="5" required>{{ gorusme.notlar }}</textarea></div>
+                    <div class="mb-3"><label class="form-label">Sonraki Adımlar</label><textarea name="sonraki_adimlar" class="form-control" rows="3">{{ gorusme.sonraki_adimlar or '' }}</textarea></div>
+                    <div class="mb-3"><label class="form-label">İlişkili Proje</label><select name="proje_id" class="form-control"><option value="">Seçiniz</option>{% for proje in projeler %}<option value="{{ proje.id }}" {% if gorusme.proje_id == proje.id %}selected{% endif %}>{{ proje.proje_kodu }} - {{ proje.proje_adi[:50] }}</option>{% endfor %}</select></div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between"><a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}" class="btn btn-secondary">İptal</a><button type="submit" class="btn btn-success">Değişiklikleri Kaydet</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

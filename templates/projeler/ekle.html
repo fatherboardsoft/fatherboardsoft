@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Proje Ekle - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Yeni Proje Ekle</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Proje Adı <span class="text-danger">*</span></label>
+                            <input type="text" name="proje_adi" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Başlangıç Tarihi <span class="text-danger">*</span></label>
+                            <input type="date" name="baslangic_tarihi" class="form-control" value="{{ now.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Danışman Öğretmen <span class="text-danger">*</span></label>
+                            <input type="text" name="danisman_ogretmen" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Yarışma <span class="text-danger">*</span></label>
+                            <select name="yarisma_id" class="form-control" required>
+                                <option value="">Seçiniz</option>
+                                {% for yarisma in yarismalar %}
+                                <option value="{{ yarisma.id }}">{{ yarisma.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Proje Alanı</label>
+                            <select name="proje_alani" class="form-control">
+                                <option value="">Seçiniz</option>
+                                {% for alan in proje_alanlari %}
+                                <option value="{{ alan.id }}">{{ alan.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Durum</label>
+                            <select name="durum_id" class="form-control">
+                                {% for durum in durumlar %}
+                                <option value="{{ durum.id }}" {% if loop.first %}selected{% endif %}>{{ durum.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- EĞİTİM YILI VE KURUM SEÇİCİLERİ -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-calendar"></i> Eğitim Öğretim Yılı</label>
+                            <select name="egitim_yili_id" class="form-control">
+                                <option value="">Seçiniz</option>
+                                {% for yil in egitim_yillari %}
+                                <option value="{{ yil.id }}" {% if yil.aktif %}selected{% endif %}>{{ yil.yil }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Projenin ait olduğu eğitim yılı</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-building"></i> Kurum</label>
+                            <select name="kurum_id" class="form-control">
+                                <option value="">Seçiniz</option>
+                                {% for kurum in kurumlar %}
+                                <option value="{{ kurum.id }}" {% if kurum.aktif %}selected{% endif %}>{{ kurum.ad }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Projenin bağlı olduğu kurum</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Proje Özeti</label>
+                        <textarea name="ozet" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Notlar</label>
+                        <textarea name="notlar" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <hr>
+                    <h5 class="mb-3"><i class="bi bi-files"></i> Proje Belgeleri</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-file-pdf text-danger"></i> Proje Dosyası</label>
+                            <input type="file" name="proje_dosyasi" class="form-control">
+                            <small class="text-muted">PDF, DOC, DOCX, TXT (max 50MB)</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-file-earmark-text text-success"></i> Rapor Dosyası</label>
+                            <input type="file" name="rapor_dosyasi" class="form-control">
+                            <small class="text-muted">PDF, DOC, XLS (max 50MB)</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-easel text-warning"></i> Sunum Dosyası</label>
+                            <input type="file" name="sunum_dosyasi" class="form-control">
+                            <small class="text-muted">PPT, PPTX, PDF (max 50MB)</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-files text-info"></i> Ek Dosyalar</label>
+                            <input type="file" name="ek_dosyalar" class="form-control" multiple>
+                            <small class="text-muted">PDF, DOC, XLS, PPT, JPG, PNG, ZIP (max 50MB toplam)</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <h5 class="mb-3"><i class="bi bi-people"></i> Öğrenci Bilgileri</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Öğrenci Sayısı</label>
+                        <select class="form-control w-auto" id="ogrenci_sayisi" name="ogrenci_sayisi" onchange="ogrenciSayisiDegisti()">
+                            <option value="0">Öğrenci yok</option>
+                            <option value="1">1 Öğrenci</option>
+                            <option value="2">2 Öğrenci</option>
+                            <option value="3" selected>3 Öğrenci</option>
+                            <option value="4">4 Öğrenci</option>
+                            <option value="5">5 Öğrenci</option>
+                        </select>
+                    </div>
+                    
+                    <div id="ogrenciler_container"></div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('projeler.index') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> İptal
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Projeyi Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function ogrenciSayisiDegisti() {
+    var sayi = parseInt(document.getElementById('ogrenci_sayisi').value) || 0;
+    var container = document.getElementById('ogrenciler_container');
+    var html = '';
+    
+    for (var i = 1; i <= sayi; i++) {
+        html += `
+            <div class="card mb-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-person"></i> ${i}. Öğrenci</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Ad</label>
+                            <input type="text" class="form-control" name="ogrenci_ad_${i}" placeholder="Ad">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Soyad</label>
+                            <input type="text" class="form-control" name="ogrenci_soyad_${i}" placeholder="Soyad">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Sınıf</label>
+                            <input type="text" class="form-control" name="ogrenci_sinif_${i}" placeholder="Örn: 10-A">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Numara</label>
+                            <input type="text" class="form-control" name="ogrenci_no_${i}" placeholder="Opsiyonel">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" class="form-control" name="ogrenci_email_${i}" placeholder="Opsiyonel">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" class="form-control" name="ogrenci_tel_${i}" placeholder="Opsiyonel">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    container.innerHTML = html;
+}
+
+window.onload = function() {
+    ogrenciSayisiDegisti();
+};
+</script>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Arşiv Yönetimi - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-archive"></i> Arşiv Yönetimi</h2>
+    <form method="POST" action="{{ url_for('arsiv.toplu_arsivle') }}" class="d-inline" onsubmit="return confirm('1 yıldan eski tüm projeler arşivlenecek. Devam etmek istiyor musunuz?');">
+        <button type="submit" class="btn btn-warning"><i class="bi bi-database-up"></i> Otomatik Toplu Arşivle (1 yıl+)</button>
+    </form>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="arsivTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#arsivlenen-projeler"><i class="bi bi-folder"></i> Arşivlenen Projeler</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#arsivlenen-gorusmeler"><i class="bi bi-chat-dots"></i> Arşivlenen Görüşmeler</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#arsivlenen-yarismalar"><i class="bi bi-trophy"></i> Arşivlenen Yarışmalar</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#arsiv-loglari"><i class="bi bi-clock-history"></i> İşlem Geçmişi</button></li>
+</ul>
+
+<div class="tab-content">
+    <!-- Arşivlenen Projeler -->
+    <div class="tab-pane fade show active" id="arsivlenen-projeler">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Arşivlenen Projeler ({{ arsivlenen_projeler|length }})</h5></div>
+            <div class="card-body">
+                {% if arsivlenen_projeler %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Proje Kodu</th><th>Proje Adı</th><th>Danışman</th><th>Arşiv Tarihi</th><th>Arşiv Notu</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for proje in arsivlenen_projeler %}
+                            <tr>
+                                <td><span class="badge bg-secondary">{{ proje.proje_kodu }}</span></td>
+                                <td>{{ proje.proje_adi[:50] }}{% if proje.proje_adi|length > 50 %}...{% endif %}</td>
+                                <td>{{ proje.danisman_ogretmen }}</td>
+                                <td>{{ proje.arsiv_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}</td>
+                                <td>{{ proje.arsiv_notu or '-' }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('projeler.detay', id=proje.id) }}" class="btn btn-info"><i class="bi bi-eye"></i></a>
+                                        <!-- GERİ GETİR BUTONU -->
+                                        <form method="POST" action="{{ url_for('arsiv.proje_geri_getir', id=proje.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-success" title="Arşivden Çıkar"><i class="bi bi-arrow-repeat"></i> Geri Getir</button>
+                                        </form>
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#kaliciSilModal{{ proje.id }}"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <div class="modal fade" id="kaliciSilModal{{ proje.id }}" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Kalıcı Sil</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p><strong>{{ proje.proje_kodu }}</strong> projesini kalıcı olarak silmek istediğinize emin misiniz?</p></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><form method="POST" action="{{ url_for('projeler.sil', id=proje.id) }}"><button type="submit" class="btn btn-danger">Kalıcı Sil</button></form></div></div></div></div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-muted text-center py-3">Arşivlenmiş proje bulunmuyor.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Arşivlenen Görüşmeler -->
+    <div class="tab-pane fade" id="arsivlenen-gorusmeler">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Arşivlenen Görüşmeler ({{ arsivlenen_gorusmeler|length }})</h5></div>
+            <div class="card-body">
+                {% if arsivlenen_gorusmeler %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Görüşme Kodu</th><th>Konu</th><th>Görüşülen Kişi</th><th>Tarih</th><th>Arşiv Tarihi</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for gorusme in arsivlenen_gorusmeler %}
+                            <tr>
+                                <td><span class="badge bg-secondary">{{ gorusme.gorusme_kodu }}</span></td>
+                                <td>{{ gorusme.konu[:40] }}{% if gorusme.konu|length > 40 %}...{% endif %}</td>
+                                <td>{{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</td>
+                                <td>{{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</td>
+                                <td>{{ gorusme.arsiv_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}" class="btn btn-info"><i class="bi bi-eye"></i></a>
+                                        <!-- GERİ GETİR BUTONU -->
+                                        <form method="POST" action="{{ url_for('arsiv.gorusme_geri_getir', id=gorusme.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-success" title="Arşivden Çıkar"><i class="bi bi-arrow-repeat"></i> Geri Getir</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-muted text-center py-3">Arşivlenmiş görüşme bulunmuyor.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Arşivlenen Yarışmalar -->
+    <div class="tab-pane fade" id="arsivlenen-yarismalar">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Arşivlenen Yarışmalar ({{ arsivlenen_yarismalar|length }})</h5></div>
+            <div class="card-body">
+                {% if arsivlenen_yarismalar %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Yarışma Adı</th><th>Tür</th><th>Alan</th><th>Son Başvuru</th><th>Arşiv Tarihi</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for yarisma in arsivlenen_yarismalar %}
+                            <tr>
+                                <td>{{ yarisma.ad }}</span></td>
+                                <td>{{ yarisma.tur }}</span></td>
+                                <td>{{ yarisma.alan_bilgisi.ad if yarisma.alan_bilgisi else '-' }}</span></td>
+                                <td>{{ yarisma.son_basvuru_tarihi|tarih_formatla }}</span></td>
+                                <td>{{ yarisma.arsiv_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}</span></td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('arsiv.yarisma_geri_getir', id=yarisma.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-arrow-repeat"></i> Geri Getir</button>
+                                    </form>
+                                 </span>
+                             </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    <tr>
+                </div>
+                {% else %}<p class="text-muted text-center py-3">Arşivlenmiş yarışma bulunmuyor.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Arşiv İşlem Logları -->
+    <div class="tab-pane fade" id="arsiv-loglari">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Arşiv İşlem Geçmişi (Son 50 kayıt)</h5></div>
+            <div class="card-body">
+                {% if arsiv_loglari %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Tarih</th><th>Kayıt Türü</th><th>Kayıt</th><th>İşlem</th><th>Açıklama</th><th>Yapan</th></tr></thead>
+                        <tbody>
+                            {% for log in arsiv_loglari %}
+                            <tr>
+                                <td>{{ log.tarih|tarih_formatla('%d.%m.%Y %H:%M:%S') }}</span></td>
+                                <td>{% if log.kayit_turu == 'proje' %}<span class="badge bg-primary">Proje</span>{% elif log.kayit_turu == 'gorusme' %}<span class="badge bg-info">Görüşme</span>{% else %}<span class="badge bg-warning">Yarışma</span>{% endif %}</span></td>
+                                <td>{{ log.kayit_adi }}</span></td>
+                                <td>{% if log.islem == 'arsivlendi' %}<span class="badge bg-secondary">Arşivlendi</span>{% elif log.islem == 'geri_getirildi' %}<span class="badge bg-success">Geri Getirildi</span>{% else %}<span class="badge bg-danger">Kalıcı Silindi</span>{% endif %}</span></td>
+                                <td>{{ log.aciklama or '-' }}</span></td>
+                                <td>{{ log.yapan.full_name or log.yapan.username if log.yapan else '-' }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-muted text-center py-3">Henüz arşiv işlemi yapılmamış.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,589 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Paneli - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-gear-fill"></i> Admin Paneli</h2>
+    <a href="{{ url_for('arsiv.index') }}" class="btn btn-secondary"><i class="bi bi-archive"></i> Arşiv Yönetimi</a>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4361ee, #3f37c9);">
+            <i class="bi bi-people stat-icon"></i>
+            <p class="stat-value">{{ kullanicilar|length }}</p>
+            <p class="stat-label">Toplam Kullanıcı</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4cc9f0, #4361ee);">
+            <i class="bi bi-tags stat-icon"></i>
+            <p class="stat-value">{{ proje_alanlari|length }}</p>
+            <p class="stat-label">Proje Alanı</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f72585, #b5179e);">
+            <i class="bi bi-flag stat-icon"></i>
+            <p class="stat-value">{{ proje_durumlari|length }}</p>
+            <p class="stat-label">Proje Durumu</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f8961e, #f3722c);">
+            <i class="bi bi-chat-dots stat-icon"></i>
+            <p class="stat-value">{{ gorusme_turleri|length }}</p>
+            <p class="stat-label">Görüşme Türü</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tab Menüsü -->
+<ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#proje-alanlari">Proje Alanları</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#proje-durumlari">Proje Durumları</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#gorusme-turleri">Görüşme Türleri</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#yarisma-alanlari">Yarışma Alanları</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#egitim-yillari">📅 Eğitim Yılları</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#kurumlar">🏢 Kurumlar</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#kullanicilar">Kullanıcılar</button></li>
+</ul>
+
+<div class="tab-content">
+    <!-- ==================== PROJE ALANLARI ==================== -->
+    <div class="tab-pane fade show active" id="proje-alanlari">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Proje Alanları</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#projeAlaniEkleModal"><i class="bi bi-plus-circle"></i> Yeni Alan</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Sıra</th><th>Alan Adı</th><th>Durum</th><th>Proje Sayısı</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for alan in proje_alanlari %}
+                            <tr>
+                                <td>{{ alan.sira }}</span></td>
+                                <td>{{ alan.ad }}</span></td>
+                                <td>{% if alan.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-danger">Pasif</span>{% endif %}</span></td>
+                                <td>{{ alan.projeler|length }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="duzenleProjeAlani({{ alan.id }}, '{{ alan.ad }}', {{ alan.aktif|lower }})"><i class="bi bi-pencil"></i></button>
+                                    <form method="POST" action="{{ url_for('admin.proje_alani_sil', id=alan.id) }}" class="d-inline" onsubmit="return confirm('Emin misiniz?')">
+                                        <button class="btn btn-sm btn-danger" {% if alan.projeler %}disabled{% endif %}><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </span>
+                            </td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PROJE DURUMLARI ==================== -->
+    <div class="tab-pane fade" id="proje-durumlari">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Proje Durumları</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#projeDurumEkleModal"><i class="bi bi-plus-circle"></i> Yeni Durum</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Sıra</th><th>Durum Adı</th><th>Renk</th><th>Proje Sayısı</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for durum in proje_durumlari %}
+                            <tr>
+                                <td>{{ durum.sira }}</span></td>
+                                <td>{{ durum.ad }}</span></td>
+                                <td><span class="badge bg-{{ durum.renk }}">{{ durum.renk }}</span></span></td>
+                                <td>{{ durum.projeler|length }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="duzenleProjeDurum({{ durum.id }}, '{{ durum.ad }}', '{{ durum.renk }}', {{ durum.sira }})"><i class="bi bi-pencil"></i></button>
+                                    <form method="POST" action="{{ url_for('admin.proje_durum_sil', id=durum.id) }}" class="d-inline" onsubmit="return confirm('Emin misiniz?')">
+                                        <button class="btn btn-sm btn-danger" {% if durum.projeler %}disabled{% endif %}><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </span>
+                            </td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GÖRÜŞME TÜRLERİ ==================== -->
+    <div class="tab-pane fade" id="gorusme-turleri">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Görüşme Türleri</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#gorusmeTuruEkleModal"><i class="bi bi-plus-circle"></i> Yeni Tür</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Sıra</th><th>Tür Adı</th><th>Durum</th><th>Görüşme Sayısı</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for tur in gorusme_turleri %}
+                            <tr>
+                                <td>{{ tur.sira }}</span></td>
+                                <td>{{ tur.ad }}</span></td>
+                                <td>{% if tur.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-danger">Pasif</span>{% endif %}</span></td>
+                                <td>{{ tur.gorusmeler|length }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="duzenleGorusmeTuru({{ tur.id }}, '{{ tur.ad }}', {{ tur.aktif|lower }})"><i class="bi bi-pencil"></i></button>
+                                    <form method="POST" action="{{ url_for('admin.gorusme_turu_sil', id=tur.id) }}" class="d-inline" onsubmit="return confirm('Emin misiniz?')">
+                                        <button class="btn btn-sm btn-danger" {% if tur.gorusmeler %}disabled{% endif %}><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </span>
+                            </td>
+                            {% endfor %}
+                        </tbody>
+                    <table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== YARIŞMA ALANLARI ==================== -->
+    <div class="tab-pane fade" id="yarisma-alanlari">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Yarışma Alanları</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#yarismaAlanEkleModal"><i class="bi bi-plus-circle"></i> Yeni Alan</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Sıra</th><th>Alan Adı</th><th>Durum</th><th>Yarışma Sayısı</th><th>İşlemler</th></tr></thead>
+                        <tbody>
+                            {% for alan in yarisma_alanlari %}
+                            <tr>
+                                <td>{{ alan.sira }}</span></td>
+                                <td>{{ alan.ad }}</span></td>
+                                <td>{% if alan.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-danger">Pasif</span>{% endif %}</span></td>
+                                <td>{{ alan.yarismalar|length }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="duzenleYarismaAlan({{ alan.id }}, '{{ alan.ad }}', {{ alan.aktif|lower }})"><i class="bi bi-pencil"></i></button>
+                                    <form method="POST" action="{{ url_for('admin.yarisma_alan_sil', id=alan.id) }}" class="d-inline" onsubmit="return confirm('Emin misiniz?')">
+                                        <button class="btn btn-sm btn-danger" {% if alan.yarismalar %}disabled{% endif %}><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </span>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EĞİTİM YILLARI ==================== -->
+    <div class="tab-pane fade" id="egitim-yillari">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Eğitim Öğretim Yılları</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#egitimYiliEkleModal"><i class="bi bi-plus-circle"></i> Yeni Yıl</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>ID</th><th>Eğitim Yılı</th><th>Başlangıç</th><th>Bitiş</th><th>Proje Sayısı</th><th>Durum</th><th>İşlemler</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for yil in egitim_yillari %}
+                            <tr>
+                                <td>{{ yil.id }}</span></td>
+                                <td><strong>{{ yil.yil }}</strong></span></td>
+                                <td>{{ yil.baslangic_tarihi|tarih_formatla if yil.baslangic_tarihi else '-' }}</span></td>
+                                <td>{{ yil.bitis_tarihi|tarih_formatla if yil.bitis_tarihi else '-' }}</span></td>
+                                <td><span class="badge bg-info">{{ yil.projeler|length }}</span></span></td>
+                                <td>{% if yil.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Pasif</span>{% endif %}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="egitimYiliDuzenle({{ yil.id }}, '{{ yil.yil }}', '{{ yil.baslangic_tarihi.strftime('%Y-%m-%d') if yil.baslangic_tarihi else '' }}', '{{ yil.bitis_tarihi.strftime('%Y-%m-%d') if yil.bitis_tarihi else '' }}', '{{ yil.aciklama or '' }}', {{ yil.aktif|lower }})"><i class="bi bi-pencil"></i></button>
+                                    {% if not yil.aktif %}
+                                    <form method="POST" action="{{ url_for('egitim_yili.aktif_yap', id=yil.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                    {% endif %}
+                                    {% if not yil.projeler %}
+                                    <form method="POST" action="{{ url_for('egitim_yili.sil', id=yil.id) }}" class="d-inline" onsubmit="return confirm('Bu eğitim yılını silmek istediğinize emin misiniz?')">
+                                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </span>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== KURUMLAR ==================== -->
+    <div class="tab-pane fade" id="kurumlar">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Kurumlar</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#kurumEkleModal"><i class="bi bi-plus-circle"></i> Yeni Kurum</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>ID</th><th>Kurum Adı</th><th>Kısa Ad</th><th>Telefon</th><th>Yetkili</th><th>Durum</th><th>Proje Sayısı</th><th>İşlemler</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for kurum in kurumlar %}
+                            <tr>
+                                <td>{{ kurum.id }}</span></td>
+                                <td><strong>{{ kurum.ad }}</strong></span></td>
+                                <td>{{ kurum.kisa_ad or '-' }}</span></td>
+                                <td>{{ kurum.telefon or '-' }}</span></td>
+                                <td>{{ kurum.yetkili or '-' }}</span></td>
+                                <td>{% if kurum.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-danger">Pasif</span>{% endif %}</span></td>
+                                <td><span class="badge bg-info">{{ kurum.projeler|length }}</span></span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="kurumDuzenle({{ kurum.id }})"><i class="bi bi-pencil"></i></button>
+                                    {% if not kurum.aktif %}
+                                    <form method="POST" action="{{ url_for('kurum.default_yap', id=kurum.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-star"></i></button>
+                                    </form>
+                                    {% endif %}
+                                    {% if not kurum.projeler %}
+                                    <form method="POST" action="{{ url_for('kurum.sil', id=kurum.id) }}" class="d-inline" onsubmit="return confirm('Bu kurumu silmek istediğinize emin misiniz?')">
+                                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </span>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== KULLANICILAR ==================== -->
+    <div class="tab-pane fade" id="kullanicilar">
+        <!-- ONAY BEKLEYEN KULLANICILAR BÖLÜMÜ -->
+{% if bekleyen_kullanicilar %}
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Onay Bekleyen Kullanıcılar ({{ bekleyen_kullanicilar|length }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Kayıt Tarihi</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for kullanici in bekleyen_kullanicilar %}
+                    <tr class="table-warning">
+                        <td>{{ kullanici.id }}</span></td>
+                        <td>{{ kullanici.username }}</span></td>
+                        <td>{{ kullanici.full_name or '-' }}</span></td>
+                        <td>{{ kullanici.email }}</span></td>
+                        <td>{{ kullanici.kayit_tarihi|tarih_formatla('%d.%m.%Y %H:%M') }}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <form method="POST" action="{{ url_for('admin.kullanici_onayla', id=kullanici.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Onayla">
+                                        <i class="bi bi-check-lg"></i> Onayla
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.kullanici_reddet', id=kullanici.id) }}" class="d-inline" onsubmit="return confirm('Bu kullanıcıyı reddetmek ve silmek istediğinize emin misiniz?')">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Reddet">
+                                        <i class="bi bi-x-lg"></i> Reddet
+                                    </button>
+                                </form>
+                            </div>
+                         </span>
+                    </td>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0">Kullanıcılar</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#kullaniciEkleModal"><i class="bi bi-plus-circle"></i> Yeni Kullanıcı</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>ID</th><th>Kullanıcı Adı</th><th>Ad Soyad</th><th>E-posta</th><th>Durum</th><th>Rol</th><th>İşlemler</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for kullanici in kullanicilar %}
+                            <tr>
+                                <td>{{ kullanici.id }}</span></td>
+                                <td>{{ kullanici.username }}</span></td>
+                                <td>{{ kullanici.full_name or '-' }}</span></td>
+                                <td>{{ kullanici.email }}</span></td>
+                                <td>{% if kullanici.aktif %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-danger">Pasif</span>{% endif %}</span></td>
+                                <td>{% if kullanici.is_admin() %}<span class="badge bg-warning">Admin</span>{% else %}<span class="badge bg-info">Koordinatör</span>{% endif %}</span></td>
+                                <td>
+                                    {% if kullanici.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('admin.kullanici_yetki_degistir', id=kullanici.id) }}" class="d-inline">
+                                        <button class="btn btn-sm btn-warning"><i class="bi bi-shield"></i></button>
+                                    </form>
+                                    <button class="btn btn-sm btn-primary" onclick="sifreSifirla({{ kullanici.id }}, '{{ kullanici.username }}')"><i class="bi bi-key"></i></button>
+                                    <form method="POST" action="{{ url_for('admin.kullanici_pasiflestir', id=kullanici.id) }}" class="d-inline">
+                                        <button class="btn btn-sm {% if kullanici.aktif %}btn-secondary{% else %}btn-success{% endif %}">
+                                            <i class="bi {% if kullanici.aktif %}bi-person-x{% else %}bi-person-check{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </span>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALLAR ==================== -->
+
+<!-- Proje Alanı Ekleme Modal -->
+<div class="modal fade" id="projeAlaniEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('admin.proje_alani_ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Proje Alanı</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="mb-3"><label class="form-label">Alan Adı</label><input type="text" name="ad" class="form-control" required></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Proje Durumu Ekleme Modal -->
+<div class="modal fade" id="projeDurumEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('admin.proje_durum_ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Proje Durumu</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Durum Adı</label><input type="text" name="ad" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Renk</label><select name="renk" class="form-control"><option value="primary">Mavi</option><option value="success">Yeşil</option><option value="danger">Kırmızı</option><option value="warning">Sarı</option><option value="info">Açık Mavi</option><option value="secondary">Gri</option></select></div>
+                <div class="mb-3"><label class="form-label">Sıra</label><input type="number" name="sira" class="form-control" value="0"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Görüşme Türü Ekleme Modal -->
+<div class="modal fade" id="gorusmeTuruEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('admin.gorusme_turu_ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Görüşme Türü</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="mb-3"><label class="form-label">Tür Adı</label><input type="text" name="ad" class="form-control" required></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Yarışma Alanı Ekleme Modal -->
+<div class="modal fade" id="yarismaAlanEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('admin.yarisma_alan_ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Yarışma Alanı</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="mb-3"><label class="form-label">Alan Adı</label><input type="text" name="ad" class="form-control" required></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Eğitim Yılı Ekleme Modal -->
+<div class="modal fade" id="egitimYiliEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('egitim_yili.ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Eğitim Yılı</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Eğitim Yılı</label><input type="text" name="yil" class="form-control" placeholder="Örn: 2024-2025" required></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Başlangıç Tarihi</label><input type="date" name="baslangic_tarihi" class="form-control"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">Bitiş Tarihi</label><input type="date" name="bitis_tarihi" class="form-control"></div></div>
+                <div class="mb-3"><label class="form-label">Açıklama</label><textarea name="aciklama" class="form-control" rows="2"></textarea></div>
+                <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input"><label class="form-check-label">Aktif Yap</label></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Kurum Ekleme Modal -->
+<div class="modal fade" id="kurumEkleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <form method="POST" action="{{ url_for('kurum.ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Kurum</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row"><div class="col-md-8 mb-3"><label class="form-label">Kurum Adı</label><input type="text" name="ad" class="form-control" required></div>
+                <div class="col-md-4 mb-3"><label class="form-label">Kısa Ad</label><input type="text" name="kisa_ad" class="form-control"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Telefon</label><input type="tel" name="telefon" class="form-control"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">E-posta</label><input type="email" name="email" class="form-control"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Website</label><input type="url" name="website" class="form-control"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">Vergi No</label><input type="text" name="vergi_no" class="form-control"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Yetkili Kişi</label><input type="text" name="yetkili" class="form-control"></div></div>
+                <div class="mb-3"><label class="form-label">Adres</label><textarea name="adres" class="form-control" rows="2"></textarea></div>
+                <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input"><label class="form-check-label">Varsayılan Kurum Yap</label></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Kullanıcı Ekleme Modal -->
+<div class="modal fade" id="kullaniciEkleModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="{{ url_for('admin.kullanici_ekle') }}">
+            <div class="modal-header"><h5 class="modal-title">Yeni Kullanıcı</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label">Kullanıcı Adı</label><input type="text" name="username" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">E-posta</label><input type="email" name="email" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Ad Soyad</label><input type="text" name="full_name" class="form-control"></div>
+                <div class="mb-3"><label class="form-label">Şifre</label><input type="password" name="password" class="form-control" required></div>
+                <div class="mb-3"><div class="form-check"><input type="checkbox" name="is_admin" class="form-check-input"><label class="form-check-label">Admin Yetkisi</label></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Şifre Sıfırlama Modal -->
+<div class="modal fade" id="sifreSifirlaModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="POST" action="" id="sifreSifirlaForm">
+            <div class="modal-header"><h5 class="modal-title">Şifre Sıfırla</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><p id="sifreSifirlaKullanici"></p><div class="mb-3"><label class="form-label">Yeni Şifre</label><input type="password" name="yeni_sifre" class="form-control" required></div></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Sıfırla</button></div>
+        </form>
+    </div></div>
+</div>
+
+<!-- Düzenleme Modalları -->
+<div class="modal fade" id="projeAlaniDuzenleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="POST" action="" id="projeAlaniDuzenleForm"><div class="modal-header"><h5 class="modal-title">Proje Alanı Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Alan Adı</label><input type="text" name="ad" id="duzenle_proje_alani_ad" class="form-control" required></div><div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" id="duzenle_proje_alani_aktif" class="form-check-input"><label class="form-check-label">Aktif</label></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+<div class="modal fade" id="projeDurumDuzenleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="POST" action="" id="projeDurumDuzenleForm"><div class="modal-header"><h5 class="modal-title">Proje Durumu Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Durum Adı</label><input type="text" name="ad" id="duzenle_proje_durum_ad" class="form-control" required></div><div class="mb-3"><label class="form-label">Renk</label><select name="renk" id="duzenle_proje_durum_renk" class="form-control"><option value="primary">Mavi</option><option value="success">Yeşil</option><option value="danger">Kırmızı</option><option value="warning">Sarı</option><option value="info">Açık Mavi</option><option value="secondary">Gri</option></select></div><div class="mb-3"><label class="form-label">Sıra</label><input type="number" name="sira" id="duzenle_proje_durum_sira" class="form-control"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+<div class="modal fade" id="gorusmeTuruDuzenleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="POST" action="" id="gorusmeTuruDuzenleForm"><div class="modal-header"><h5 class="modal-title">Görüşme Türü Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Tür Adı</label><input type="text" name="ad" id="duzenle_gorusme_turu_ad" class="form-control" required></div><div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" id="duzenle_gorusme_turu_aktif" class="form-check-input"><label class="form-check-label">Aktif</label></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+<div class="modal fade" id="yarismaAlanDuzenleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="POST" action="" id="yarismaAlanDuzenleForm"><div class="modal-header"><h5 class="modal-title">Yarışma Alanı Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Alan Adı</label><input type="text" name="ad" id="duzenle_yarisma_alan_ad" class="form-control" required></div><div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" id="duzenle_yarisma_alan_aktif" class="form-check-input"><label class="form-check-label">Aktif</label></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+<!-- Eğitim Yılı Düzenleme Modal -->
+<div class="modal fade" id="egitimYiliDuzenleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="POST" action="" id="egitimYiliDuzenleForm"><div class="modal-header"><h5 class="modal-title">Eğitim Yılı Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Eğitim Yılı</label><input type="text" name="yil" id="duzenle_yil" class="form-control" required></div><div class="row"><div class="col-md-6 mb-3"><label class="form-label">Başlangıç Tarihi</label><input type="date" name="baslangic_tarihi" id="duzenle_baslangic" class="form-control"></div><div class="col-md-6 mb-3"><label class="form-label">Bitiş Tarihi</label><input type="date" name="bitis_tarihi" id="duzenle_bitis" class="form-control"></div></div><div class="mb-3"><label class="form-label">Açıklama</label><textarea name="aciklama" id="duzenle_aciklama" class="form-control" rows="2"></textarea></div><div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" id="duzenle_aktif" class="form-check-input"><label class="form-check-label">Aktif Yap</label></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+<!-- Kurum Düzenleme Modal -->
+<div class="modal fade" id="kurumDuzenleModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><form method="POST" action="" id="kurumDuzenleForm"><div class="modal-header"><h5 class="modal-title">Kurum Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="kurumDuzenleBody"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div></form></div></div></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Proje Alanı Düzenle
+function duzenleProjeAlani(id, ad, aktif) {
+    document.getElementById('duzenle_proje_alani_ad').value = ad;
+    document.getElementById('duzenle_proje_alani_aktif').checked = aktif;
+    document.getElementById('projeAlaniDuzenleForm').action = "{{ url_for('admin.proje_alani_duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('projeAlaniDuzenleModal')).show();
+}
+
+// Proje Durumu Düzenle
+function duzenleProjeDurum(id, ad, renk, sira) {
+    document.getElementById('duzenle_proje_durum_ad').value = ad;
+    document.getElementById('duzenle_proje_durum_renk').value = renk;
+    document.getElementById('duzenle_proje_durum_sira').value = sira;
+    document.getElementById('projeDurumDuzenleForm').action = "{{ url_for('admin.proje_durum_duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('projeDurumDuzenleModal')).show();
+}
+
+// Görüşme Türü Düzenle
+function duzenleGorusmeTuru(id, ad, aktif) {
+    document.getElementById('duzenle_gorusme_turu_ad').value = ad;
+    document.getElementById('duzenle_gorusme_turu_aktif').checked = aktif;
+    document.getElementById('gorusmeTuruDuzenleForm').action = "{{ url_for('admin.gorusme_turu_duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('gorusmeTuruDuzenleModal')).show();
+}
+
+// Yarışma Alanı Düzenle
+function duzenleYarismaAlan(id, ad, aktif) {
+    document.getElementById('duzenle_yarisma_alan_ad').value = ad;
+    document.getElementById('duzenle_yarisma_alan_aktif').checked = aktif;
+    document.getElementById('yarismaAlanDuzenleForm').action = "{{ url_for('admin.yarisma_alan_duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('yarismaAlanDuzenleModal')).show();
+}
+
+// Eğitim Yılı Düzenle
+function egitimYiliDuzenle(id, yil, baslangic, bitis, aciklama, aktif) {
+    document.getElementById('duzenle_yil').value = yil;
+    document.getElementById('duzenle_baslangic').value = baslangic;
+    document.getElementById('duzenle_bitis').value = bitis;
+    document.getElementById('duzenle_aciklama').value = aciklama;
+    document.getElementById('duzenle_aktif').checked = aktif;
+    document.getElementById('egitimYiliDuzenleForm').action = "{{ url_for('egitim_yili.duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('egitimYiliDuzenleModal')).show();
+}
+
+// Kurum Düzenle
+function kurumDuzenle(id) {
+    fetch('/kurum/' + id + '/get')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('kurumDuzenleBody').innerHTML = `
+                <div class="row"><div class="col-md-8 mb-3"><label class="form-label">Kurum Adı</label><input type="text" name="ad" class="form-control" value="${data.ad}" required></div>
+                <div class="col-md-4 mb-3"><label class="form-label">Kısa Ad</label><input type="text" name="kisa_ad" class="form-control" value="${data.kisa_ad || ''}"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Telefon</label><input type="tel" name="telefon" class="form-control" value="${data.telefon || ''}"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">E-posta</label><input type="email" name="email" class="form-control" value="${data.email || ''}"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Website</label><input type="url" name="website" class="form-control" value="${data.website || ''}"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">Vergi No</label><input type="text" name="vergi_no" class="form-control" value="${data.vergi_no || ''}"></div></div>
+                <div class="row"><div class="col-md-6 mb-3"><label class="form-label">Yetkili Kişi</label><input type="text" name="yetkili" class="form-control" value="${data.yetkili || ''}"></div></div>
+                <div class="mb-3"><label class="form-label">Adres</label><textarea name="adres" class="form-control" rows="2">${data.adres || ''}</textarea></div>
+                <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input" ${data.aktif ? 'checked' : ''}><label class="form-check-label">Aktif/Varsayılan</label></div></div>
+            `;
+            document.getElementById('kurumDuzenleForm').action = "{{ url_for('kurum.duzenle', id=0) }}".replace('0', id);
+            new bootstrap.Modal(document.getElementById('kurumDuzenleModal')).show();
+        });
+}
+
+// Şifre Sıfırla
+function sifreSifirla(id, username) {
+    document.getElementById('sifreSifirlaKullanici').innerHTML = '<strong>' + username + '</strong> kullanıcısının şifresini sıfırla:';
+    document.getElementById('sifreSifirlaForm').action = "{{ url_for('admin.kullanici_sifre_sifirla', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('sifreSifirlaModal')).show();
+}
+
+// Aktif tab'ı localStorage'da sakla
+$(document).ready(function() {
+    var activeTab = localStorage.getItem('activeAdminTab');
+    if (activeTab) {
+        var tab = new bootstrap.Tab(document.querySelector('[data-bs-target="' + activeTab + '"]'));
+        tab.show();
+    }
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+        localStorage.setItem('activeAdminTab', e.target.getAttribute('data-bs-target'));
+    });
+});
+</script>
+{% endblock %}

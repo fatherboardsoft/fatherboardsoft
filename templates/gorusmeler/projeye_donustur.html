@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Görüşmeyi Projeye Dönüştür - {{ gorusme.gorusme_kodu }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white"><h4 class="mb-0"><i class="bi bi-arrow-repeat"></i> Görüşmeyi Projeye Dönüştür</h4></div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <div class="d-flex"><div class="me-3"><i class="bi bi-chat-dots fs-1"></i></div>
+                    <div><h5 class="alert-heading">{{ gorusme.gorusme_kodu }} - {{ gorusme.konu }}</h5>
+                    <p class="mb-1"><strong>Tarih:</strong> {{ gorusme.tarih|tarih_formatla('%d.%m.%Y %H:%M') }}</p>
+                    <p class="mb-1"><strong>Görüşülen:</strong> {{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</p>
+                    {% if gorusme.gorusulen_kurum %}<p class="mb-0"><strong>Kurum:</strong> {{ gorusme.gorusulen_kurum }}</p>{% endif %}</div></div>
+                </div>
+                
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-8 mb-3"><label class="form-label">Proje Adı <span class="text-danger">*</span></label><input type="text" name="proje_adi" class="form-control" value="{{ gorusme.konu }}" required><small class="text-muted">Görüşme konusu otomatik olarak eklendi.</small></div>
+                        <div class="col-md-4 mb-3"><label class="form-label">Başlangıç Tarihi <span class="text-danger">*</span></label><input type="date" name="baslangic_tarihi" class="form-control" value="{{ now.strftime('%Y-%m-%d') }}" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Danışman Öğretmen <span class="text-danger">*</span></label><input type="text" name="danisman_ogretmen" class="form-control" value="{{ gorusme.gorusulen_adi + ' ' + gorusme.gorusulen_soyadi if gorusme.gorusulen_adi and gorusme.gorusulen_soyadi else '' }}" required><small class="text-muted">Görüşülen kişi danışman olarak atandı.</small></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Yarışma <span class="text-danger">*</span></label><select name="yarisma_id" class="form-control" required><option value="">Yarışma Seçiniz</option>{% for yarisma in yarismalar %}<option value="{{ yarisma.id }}">{{ yarisma.ad }} ({{ yarisma.tur }})</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Proje Alanı</label><select name="proje_alani" class="form-control"><option value="">Seçiniz</option>{% for alan in proje_alanlari %}<option value="{{ alan.id }}">{{ alan.ad }}</option>{% endfor %}</select></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Başlangıç Durumu</label><select name="durum_id" class="form-control">{% for durum in durumlar %}<option value="{{ durum.id }}" {% if loop.first %}selected{% endif %}>{{ durum.ad }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Proje Özeti</label><textarea name="ozet" class="form-control" rows="4">{{ gorusme.notlar[:500] }}</textarea><small class="text-muted">Görüşme notları otomatik olarak eklendi.</small></div>
+                    
+                    <div class="alert alert-warning"><i class="bi bi-info-circle"></i> <strong>Bilgi:</strong> "{{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}" proje öğrencisi olarak otomatik eklenecektir.</div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between"><a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}" class="btn btn-secondary">İptal</a><button type="submit" class="btn btn-success">Projeyi Oluştur</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

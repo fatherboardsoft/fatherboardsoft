@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Eğitim Yılları - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar"></i> Eğitim Öğretim Yılları</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#yilEkleModal">
+        <i class="bi bi-plus-circle"></i> Yeni Eğitim Yılı
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Eğitim Yılları Listesi</h5>
+    </div>
+    <div class="card-body">
+        {% if yillar %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Eğitim Yılı</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Proje Sayısı</th>
+                        <th>Durum</th>
+                        <th>Açıklama</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for yil in yillar %}
+                    <tr {% if yil.aktif %}class="table-success"{% endif %}>
+                        <td>{{ yil.id }}</td>
+                        <td><strong>{{ yil.yil }}</strong></td>
+                        <td>{{ yil.baslangic_tarihi|tarih_formatla if yil.baslangic_tarihi else '-' }}</td>
+                        <td>{{ yil.bitis_tarihi|tarih_formatla if yil.bitis_tarihi else '-' }}</td>
+                        <td><span class="badge bg-info">{{ yil.projeler|length }}</span></td>
+                        <td>
+                            {% if yil.aktif %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Aktif</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pasif</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ yil.aciklama or '-' }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-warning" onclick="duzenleYil({{ yil.id }}, '{{ yil.yil }}', '{{ yil.baslangic_tarihi.strftime('%Y-%m-%d') if yil.baslangic_tarihi else '' }}', '{{ yil.bitis_tarihi.strftime('%Y-%m-%d') if yil.bitis_tarihi else '' }}', '{{ yil.aciklama or '' }}', {{ yil.aktif|lower }})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                {% if not yil.aktif %}
+                                <form method="POST" action="{{ url_for('egitim_yili.aktif_yap', id=yil.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-success" title="Aktif Yap"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                {% endif %}
+                                {% if not yil.projeler %}
+                                <form method="POST" action="{{ url_for('egitim_yili.sil', id=yil.id) }}" class="d-inline" onsubmit="return confirm('Bu eğitim yılını silmek istediğinize emin misiniz?')">
+                                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-3">Henüz eğitim yılı eklenmemiş.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Ekleme Modal -->
+<div class="modal fade" id="yilEkleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('egitim_yili.ekle') }}">
+                <div class="modal-header"><h5 class="modal-title">Yeni Eğitim Yılı Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Eğitim Yılı <span class="text-danger">*</span></label><input type="text" name="yil" class="form-control" placeholder="Örn: 2024-2025" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Başlangıç Tarihi</label><input type="date" name="baslangic_tarihi" class="form-control"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Bitiş Tarihi</label><input type="date" name="bitis_tarihi" class="form-control"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Açıklama</label><textarea name="aciklama" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input"><label class="form-check-label">Bu yılı aktif yap</label></div></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Düzenleme Modal -->
+<div class="modal fade" id="yilDuzenleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="" id="yilDuzenleForm">
+                <div class="modal-header"><h5 class="modal-title">Eğitim Yılı Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Eğitim Yılı <span class="text-danger">*</span></label><input type="text" name="yil" id="duzenle_yil" class="form-control" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Başlangıç Tarihi</label><input type="date" name="baslangic_tarihi" id="duzenle_baslangic" class="form-control"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Bitiş Tarihi</label><input type="date" name="bitis_tarihi" id="duzenle_bitis" class="form-control"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Açıklama</label><textarea name="aciklama" id="duzenle_aciklama" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" id="duzenle_aktif" class="form-check-input"><label class="form-check-label">Bu yılı aktif yap</label></div></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function duzenleYil(id, yil, baslangic, bitis, aciklama, aktif) {
+    document.getElementById('duzenle_yil').value = yil;
+    document.getElementById('duzenle_baslangic').value = baslangic;
+    document.getElementById('duzenle_bitis').value = bitis;
+    document.getElementById('duzenle_aciklama').value = aciklama;
+    document.getElementById('duzenle_aktif').checked = aktif;
+    document.getElementById('yilDuzenleForm').action = "{{ url_for('egitim_yili.duzenle', id=0) }}".replace('0', id);
+    new bootstrap.Modal(document.getElementById('yilDuzenleModal')).show();
+}
+</script>
+{% endblock %}

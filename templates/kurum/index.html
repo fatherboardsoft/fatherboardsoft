@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Kurum Yönetimi - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> Kurum Yönetimi</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kurumEkleModal">
+        <i class="bi bi-plus-circle"></i> Yeni Kurum
+    </button>
+</div>
+
+<!-- Toast Container -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="silmeToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-exclamation-triangle me-2"></i> <span id="toastMessage">Bu kuruma ait projeler var! Önce projeleri taşıyın veya silin.</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for kurum in kurumlar %}
+    <div class="col-md-6 mb-4">
+        <div class="card {% if kurum.aktif %}border-success{% endif %} h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    {% if kurum.aktif %}<span class="badge bg-success me-2"><i class="bi bi-star-fill"></i> Varsayılan</span>{% endif %}
+                    {{ kurum.ad }}
+                </h5>
+                <small class="text-muted">{{ kurum.kisa_ad or '-' }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-telephone"></i> <strong>Telefon:</strong> {{ kurum.telefon or '-' }}</p>
+                        <p class="mb-1"><i class="bi bi-envelope"></i> <strong>E-posta:</strong> {{ kurum.email or '-' }}</p>
+                        <p class="mb-1"><i class="bi bi-globe"></i> <strong>Website:</strong> {{ kurum.website or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-person"></i> <strong>Yetkili:</strong> {{ kurum.yetkili or '-' }}</p>
+                        <p class="mb-1"><i class="bi bi-receipt"></i> <strong>Vergi No:</strong> {{ kurum.vergi_no or '-' }}</p>
+                        <p class="mb-1"><i class="bi bi-folder"></i> <strong>Proje Sayısı:</strong> <span class="badge bg-info">{{ kurum.projeler|length }}</span></p>
+                    </div>
+                </div>
+                {% if kurum.adres %}
+                <hr>
+                <p class="mb-0"><i class="bi bi-geo-alt"></i> <strong>Adres:</strong> {{ kurum.adres }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent d-flex justify-content-between">
+                <div>
+                    <button class="btn btn-sm btn-warning" onclick="duzenleKurum({{ kurum.id }})"><i class="bi bi-pencil"></i> Düzenle</button>
+                    
+                    <!-- Sil Butonu - Proje kontrolü ile -->
+                    {% if kurum.projeler|length > 0 %}
+                    <button type="button" class="btn btn-sm btn-danger" onclick="showToast('Bu kuruma ait {{ kurum.projeler|length }} proje var! Önce projeleri taşıyın veya silin.')">
+                        <i class="bi bi-trash"></i> Silinemez
+                    </button>
+                    {% else %}
+                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#silModal{{ kurum.id }}">
+                        <i class="bi bi-trash"></i> Sil
+                    </button>
+                    {% endif %}
+                </div>
+                {% if not kurum.aktif %}
+                <form method="POST" action="{{ url_for('kurum.default_yap', id=kurum.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-star"></i> Varsayılan Yap</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Silme Modal (Sadece projesi olmayanlar için) -->
+    {% if kurum.projeler|length == 0 %}
+    <div class="modal fade" id="silModal{{ kurum.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Kurum Sil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>{{ kurum.ad }}</strong> kurumunu silmek istediğinize emin misiniz?</p>
+                    <p class="text-danger">Bu işlem geri alınamaz!</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <form method="POST" action="{{ url_for('kurum.sil', id=kurum.id) }}">
+                        <button type="submit" class="btn btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+{% if not kurumlar %}
+<div class="alert alert-info text-center">Henüz kurum eklenmemiş. İlk kurumu ekleyin.</div>
+{% endif %}
+
+<!-- Ekleme Modal -->
+<div class="modal fade" id="kurumEkleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('kurum.ekle') }}">
+                <div class="modal-header"><h5 class="modal-title">Yeni Kurum Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8 mb-3"><label class="form-label">Kurum Adı <span class="text-danger">*</span></label><input type="text" name="ad" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label class="form-label">Kısa Ad</label><input type="text" name="kisa_ad" class="form-control"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Telefon</label><input type="tel" name="telefon" class="form-control"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">E-posta</label><input type="email" name="email" class="form-control"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Website</label><input type="url" name="website" class="form-control"></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Vergi No</label><input type="text" name="vergi_no" class="form-control"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Yetkili Kişi</label><input type="text" name="yetkili" class="form-control"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Adres</label><textarea name="adres" class="form-control" rows="2"></textarea></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input"><label class="form-check-label">Varsayılan kurum yap</label></div></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Ekle</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Düzenleme Modal -->
+<div class="modal fade" id="kurumDuzenleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="" id="kurumDuzenleForm">
+                <div class="modal-header"><h5 class="modal-title">Kurum Düzenle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" id="kurumDuzenleBody">
+                    <!-- JS ile doldurulacak -->
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button><button type="submit" class="btn btn-primary">Güncelle</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function duzenleKurum(id) {
+    fetch('/kurum/' + id + '/get')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('kurumDuzenleBody').innerHTML = `
+                <div class="row">
+                    <div class="col-md-8 mb-3"><label class="form-label">Kurum Adı *</label><input type="text" name="ad" class="form-control" value="${data.ad}" required></div>
+                    <div class="col-md-4 mb-3"><label class="form-label">Kısa Ad</label><input type="text" name="kisa_ad" class="form-control" value="${data.kisa_ad || ''}"></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Telefon</label><input type="tel" name="telefon" class="form-control" value="${data.telefon || ''}"></div>
+                    <div class="col-md-6 mb-3"><label class="form-label">E-posta</label><input type="email" name="email" class="form-control" value="${data.email || ''}"></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Website</label><input type="url" name="website" class="form-control" value="${data.website || ''}"></div>
+                    <div class="col-md-6 mb-3"><label class="form-label">Vergi No</label><input type="text" name="vergi_no" class="form-control" value="${data.vergi_no || ''}"></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Yetkili Kişi</label><input type="text" name="yetkili" class="form-control" value="${data.yetkili || ''}"></div>
+                </div>
+                <div class="mb-3"><label class="form-label">Adres</label><textarea name="adres" class="form-control" rows="2">${data.adres || ''}</textarea></div>
+                <div class="mb-3"><div class="form-check"><input type="checkbox" name="aktif" class="form-check-input" ${data.aktif ? 'checked' : ''}><label class="form-check-label">Aktif/Varsayılan</label></div></div>
+            `;
+            document.getElementById('kurumDuzenleForm').action = "{{ url_for('kurum.duzenle', id=0) }}".replace('0', id);
+            new bootstrap.Modal(document.getElementById('kurumDuzenleModal')).show();
+        });
+}
+
+// Toast mesajı gösterme fonksiyonu
+function showToast(message) {
+    var toastElement = document.getElementById('silmeToast');
+    var toastMessage = document.getElementById('toastMessage');
+    toastMessage.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i> ' + message;
+    var toast = new bootstrap.Toast(toastElement);
+    toast.show();
+}
+</script>
+{% endblock %}

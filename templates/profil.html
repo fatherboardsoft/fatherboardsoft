@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Profilim - FatherBoardSoft{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-circle"></i> Profil Bilgilerim</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.profil_duzenle') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Kullanıcı Adı</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" readonly disabled>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ad Soyad</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ user.full_name or '' }}">
+                    </div>
+                    <hr>
+                    <h5 class="mb-3">Şifre Değiştir</h5>
+                    <p class="text-muted small">Boş bırakırsanız şifre değişmez.</p>
+                    <div class="mb-3">
+                        <label class="form-label">Yeni Şifre</label>
+                        <input type="password" name="yeni_sifre" class="form-control">
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('projeler.index') }}" class="btn btn-secondary">Geri Dön</a>
+                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Hesap Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>Kullanıcı ID:</th><td>{{ user.id }}</td></tr>
+                    <tr><th>Rol:</th><td>{% if user.is_admin() %}<span class="badge bg-warning">Admin</span>{% else %}<span class="badge bg-info">Koordinatör</span>{% endif %}</td></tr>
+                    <tr><th>Kayıt Tarihi:</th><td>{{ user.created_at|tarih_formatla if user.created_at else '-' }}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Son Kaydettiğim Görüşmeler</h5>
+            </div>
+            <div class="card-body">
+                {% if kullanici_gorusmeleri %}
+                <div class="list-group">
+                    {% for gorusme in kullanici_gorusmeleri %}
+                    <a href="{{ url_for('gorusmeler.detay', id=gorusme.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="mb-1">{{ gorusme.konu }}</h6>
+                                <small>{{ gorusme.gorusulen_adi }} {{ gorusme.gorusulen_soyadi }}</small>
+                            </div>
+                            <small>{{ gorusme.tarih|tarih_formatla }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">Henüz görüşme kaydetmemişsiniz.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

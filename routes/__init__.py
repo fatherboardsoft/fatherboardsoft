@@ -1,0 +1,9 @@
+from .auth import bp as auth_bp
+from .projeler import bp as projeler_bp
+from .gorusmeler import bp as gorusmeler_bp
+from .yarismalar import bp as yarismalar_bp
+from .raporlar import bp as raporlar_bp
+from .admin import bp as admin_bp
+from .arsiv import bp as arsiv_bp
+from .egitim_yili import bp as egitim_yili_bp
+from .kurum import bp as kurum_bp
